@@ -38,17 +38,12 @@ jobs:
           nohup npm run serve > json-server.log 2>&1 &
           npx wait-on http://localhost:3001/api/todos
 
-      - name: Start Vite dev server
-        run: |
-          nohup npm run dev:ci > vite.log 2>&1 &
-          npx wait-on http://localhost:5173
-        env:
-          CI: true
-
       - name: Run TWD tests
         uses: BRIKEV/twd-cli/.github/actions/run@main
         with:
           contract-report: 'true'
+        env:
+          CI: true
 
       - name: Display coverage
         run: npm run collect:coverage:text

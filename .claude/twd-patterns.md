@@ -15,7 +15,7 @@
 
 ### Runner Commands
 
-twd-cli drives its own headless browser — only the dev server has to be up (`npm run serve:dev`).
+twd-cli drives its own headless browser and starts the Vite dev server from `webServer` in `twd.config.json`. json-server still has to be up (`npm run serve`).
 
 ```bash
 # Run all tests

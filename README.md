@@ -74,9 +74,9 @@ This command runs both the development server and the mock API server in paralle
 ### Run Tests with TWD
 
 ```sh
-npm run dev
-# In another terminal
-npm run test
+npm run serve
+# In another terminal: twd-cli starts the Vite dev server from twd.config.json
+npx twd-cli run
 ```
 
 ### Type-Check, Compile and Minify for Production

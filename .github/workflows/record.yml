@@ -52,23 +52,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # The action assumes the app is already served at the url in
-      # twd.config.json — the same contract the `run` action has.
-      - name: Start Vite dev server
-        run: |
-          nohup npm run dev > vite.log 2>&1 &
-          npx wait-on http://localhost:5173
-        env:
-          CI: true
-
       # Pinned to a commit rather than @main: the action decides how a recording
       # comes out, so it must not change under an unchanged repo.
       - name: Record the tests this branch added
         id: rec
-        uses: BRIKEV/twd-cli/.github/actions/record@0b88dac23bae342ebee9cb2f86b8d0f8b1fbd0c6
+        uses: BRIKEV/twd-cli/.github/actions/record@a4adb2eda3c7c6a0fac10845e52c4dc391f35d29 # v1.17.0
         with:
           changed-since: ${{ github.event.pull_request.base.sha }}
           artifact-name: twd-recording-pr-${{ github.event.pull_request.number }}
+        env:
+          CI: true
 
       # Best-effort: a fork PR gets a read-only token and cannot comment. Zero
       # clips is a normal outcome rather than a failure — a branch that changed no

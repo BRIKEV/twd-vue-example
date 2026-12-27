@@ -72,15 +72,6 @@ jobs:
           git -C "$RUNNER_TEMP/twd-ai" checkout --quiet "$TWD_PLUGIN_REF"
           echo "twd-ai pinned at: $(git -C "$RUNNER_TEMP/twd-ai" log --oneline -1)"
 
-      # Before the agent, not after: the RED/GREEN loop runs tests against this
-      # server, and Vite HMR carries the agent's edits through without a restart.
-      - name: Start Vite dev server
-        run: |
-          nohup npm run dev > vite.log 2>&1 &
-          npx wait-on http://localhost:5173
-        env:
-          CI: true
-
       # The spec /refine posted, if any: the LATEST comment whose first line is the
       # marker. Written to the path Step 0 of the develop skill reads, where it is
       # authoritative over the issue text. No spec means the old behaviour --
@@ -113,6 +104,7 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
+          CI: true
         run: |
           set -o pipefail
           mkdir -p .twd-agent
@@ -147,6 +139,8 @@ jobs:
         uses: BRIKEV/twd-cli/.github/actions/run@main
         with:
           contract-report: "true"
+        env:
+          CI: true
 
       - name: Did the agent change anything?
         id: diff
