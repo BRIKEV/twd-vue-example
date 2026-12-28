@@ -1,9 +1,8 @@
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig, PluginOption } from 'vite'
+import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
-import { twdRemote } from 'twd-relay/vite';
 import { twd } from 'twd-js/vite-plugin';
 import { configDefaults } from 'vitest/config';
 import istanbul from 'vite-plugin-istanbul';
@@ -17,7 +16,6 @@ export default defineConfig({
     twd({
       testFilePattern: '/**/*.twd.test.ts',
     }),
-    twdRemote() as PluginOption,
     istanbul({
       include: 'src/**/*',
       exclude: ['node_modules', '**/*.twd.test.ts', 'src/twd-tests/**'],

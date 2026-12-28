@@ -8,7 +8,7 @@
 - **App URL**: `http://localhost:5173`
 - **Dev command**: `npm run serve:dev`
 - **Default branch**: `main`
-- **Entry point**: `src/main.ts` (contains no TWD code — the `twd()` and `twdRemote()` Vite plugins handle it)
+- **Entry point**: `src/main.ts` (contains no TWD code — the `twd()` Vite plugin handles it)
 - **Public folder**: `public/`
 - **Test file pattern**: `/**/*.twd.test.ts` (set in `vite.config.ts`)
 - **Closing run**: full suite

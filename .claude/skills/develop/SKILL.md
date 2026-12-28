@@ -24,7 +24,8 @@ dev server for you. That changes three things:
    you left out and why. A partial change with an honest report beats no change.
 3. **twd-cli starts the app.** `webServer` in `twd.config.json` starts the Vite
    dev server when `twd-cli run` needs it, and stops it when the run ends. The
-   service worker is installed. Do not start, restart or check the Vite server.
+   `twd()` Vite plugin serves the service worker. Do not start, restart or check
+   the Vite server.
 
 ## Step 0 — read the brain
 
