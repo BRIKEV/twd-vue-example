@@ -80,8 +80,9 @@ no Pinia/Zustand store and no TanStack Query/SWR/Apollo cache: views hold state 
 local `ref`s and fetch with axios on mount, and every `twd.visit()`, even to the
 current path, creates the view again, so its state resets and it refetches.
 
-The Todos view loads the list again after a create or a delete: mock
-`GET /api/todos` with the new list before that action, and query the result with
+The Todos view loads the list again after a create or a delete, but not after an edit,
+which uses the `PATCH` response. Before a create or a delete, mock
+`GET /api/todos` with the new list, and query the result with
 `findBy*` or `findAllBy*`, never `getAllBy*`.
 
 ## API Service Types
@@ -167,8 +168,8 @@ Use `screenDomGlobal` instead of `screenDom` for elements rendered through
 `<Teleport>` (modals, dropdowns, tooltips), which land on `document.body`:
 
 ```typescript
-import { screenDomGlobal } from "twd-js";
-const modal = screenDomGlobal.getByRole("dialog");
+import { screenDomGlobal, within } from "twd-js";
+const dialog = within(await screenDomGlobal.findByRole("dialog", { name: "Edit todo" }));
 ```
 
 ## Existing Tests
@@ -177,5 +178,6 @@ const modal = screenDomGlobal.getByRole("dialog");
 |---|---|
 | `src/twd-tests/helloWorld.twd.test.ts` | flow |
 | `src/twd-tests/todoList.twd.test.ts` | flow (mocked API: list, create, delete, errors) |
+| `src/twd-tests/editTodo.twd.test.ts` | flow (teleported dialog, mocked API) |
 | `src/twd-tests/compontents/Home.twd.test.ts` | component |
 | `src/twd-tests/compontents/Todos.twd.test.ts` | component (mocked API) |

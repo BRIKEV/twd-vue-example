@@ -80,7 +80,7 @@ Base unit is **4px** (Tailwind `--spacing: 0.25rem`). Values in use:
 
 ### 1.5 Elevation
 
-There are no shadows: cards and the header use a 1px `line` border. The header
+Only the edit dialog has a shadow (`shadow-2xl`). Cards and the header use a 1px `line` border. The header
 also has `backdrop-blur` over a translucent white background.
 
 ### 1.6 Motion
@@ -141,8 +141,13 @@ All buttons: semibold, 8 × 16 padding, 8px radius, 60% opacity when disabled,
 - Textarea: 3 rows.
 - Fields stacked with 16px gap.
 
-Not defined yet: error state, helper text, required indicator, disabled state.
-Validation today is silent — the form just doesn't submit if a field is empty.
+- Error (edit dialog): `aria-invalid` turns the border red and a `field-error`
+  line (`text-sm` `danger`) goes under the field. Its height is reserved, so the
+  form does not jump.
+- Priority: three radio buttons shown as a segmented control on `mute`.
+- Tags: chips (`brand` at 15%, `brand-darker` text) inside the field.
+
+The create form still has no error state: it just doesn't submit if a field is empty.
 
 ### 2.4 Card
 
@@ -153,7 +158,14 @@ Validation today is silent — the form just doesn't submit if a field is empty.
   2. Description (`ink-muted`), 8px below the row.
   3. "Date: YYYY-MM-DD" (`text-sm` `ink-muted`), 12px below.
 
-### 2.5 Feedback states
+### 2.5 Edit dialog
+
+- Centered over an `ink` backdrop at 50%, `max-w-xl`, 12px radius, `shadow-2xl`.
+- Footer: "Unsaved changes" on the left, Cancel and Save changes on the right.
+  Closing with unsaved changes replaces it with "Discard your changes?", Keep
+  editing and Discard.
+
+### 2.6 Feedback states
 
 | State | Current treatment |
 |---|---|
@@ -161,7 +173,7 @@ Validation today is silent — the form just doesn't submit if a field is empty.
 | Empty | Card with centered text "No todos yet. Create your first one!" in `ink-muted`. |
 | Error | `alert` box (`role="alert"`) in red. If the list fails to load it replaces the list and has a Retry button. If create or delete fails it goes under the page title. |
 
-### 2.6 Link
+### 2.7 Link
 
 None in use today. The home page links to the docs with a secondary button.
 
@@ -173,12 +185,13 @@ None in use today. The home page links to the docs with a secondary button.
 |---|---|---|
 | `/` | Home | Centered hero: "Welcome to TWD", subtitle, primary counter button "Count is N", link to the docs. Below, three short feature texts. |
 | `/about` | About | Title and two paragraphs about the example. |
-| `/todos` | Todos | Page title "My Todos", "Create a New Todo" form panel (Title, Description, Date, Create Todo), then "Todo Items" list of cards with Delete. |
+| `/todos` | Todos | Page title "My Todos", "Create a New Todo" form panel (Title, Description, Date, Create Todo), then "Todo Items" list of cards with Edit and Delete. Edit opens the edit dialog. |
 
 ### Data model (Todos)
 
 ```ts
-{ id: string; title: string; description: string; date: string /* YYYY-MM-DD */ }
+{ id: string; title: string; description: string; date: string /* YYYY-MM-DD */;
+  priority?: 'low' | 'medium' | 'high'; tags?: string[] /* up to 5 */ }
 ```
 
 Use realistic lengths in prototypes: titles are short (2–6 words), descriptions
@@ -191,7 +204,7 @@ one or two sentences.
 Things a redesign can fix — none are intentional:
 
 - No dark mode.
-- No success states, and no error state on individual fields.
+- The create form shows no errors on individual fields.
 - Delete has no confirmation and no undo.
 - Date is shown raw (`2025-01-15`), not formatted.
 - `HelloWorld.vue`, `WelcomeItem.vue` and `components/icons/*` are unused
