@@ -32,12 +32,8 @@ jobs:
       - name: Lint TWD tests
         run: npm run lint:twd
 
-      # json-server first: /todos fetches on load from http://localhost:3001/api.
-      - name: Start mock API
-        run: |
-          nohup npm run serve > json-server.log 2>&1 &
-          npx wait-on http://localhost:3001/api/todos
-
+      # Starts the app from webServer in twd.config.json, and stops it afterwards.
+      # No API is needed: the tests mock every request.
       - name: Run TWD tests
         uses: BRIKEV/twd-cli/.github/actions/run@main
         with:

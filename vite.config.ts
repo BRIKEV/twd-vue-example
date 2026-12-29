@@ -11,10 +11,13 @@ import istanbul from 'vite-plugin-istanbul';
 export default defineConfig({
   plugins: [
     vue(),
-    vueDevTools(),
+    // Off in CI, so its floating button does not end up in the recordings.
+    !process.env.CI && vueDevTools(),
     tailwindcss(),
     twd({
       testFilePattern: '/**/*.twd.test.ts',
+      search: true, // filter box
+      pace: true, // speed selector
     }),
     istanbul({
       include: 'src/**/*',
