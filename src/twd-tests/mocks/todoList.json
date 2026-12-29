@@ -3,7 +3,9 @@
     "id": "1",
     "title": "Learn TWD",
     "description": "Understand how to use TWD for testing web applications",
-    "date": "2024-12-20"
+    "date": "2024-12-20",
+    "priority": "low",
+    "tags": ["testing"]
   },
   {
     "id": "2",

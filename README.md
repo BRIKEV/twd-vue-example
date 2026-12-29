@@ -2,7 +2,7 @@
 
 A small todo app built with [Vue 3](https://vuejs.org/) and Vite, tested with [TWD (Test While Developing)](https://twd.dev/). TWD runs your tests in the browser, next to the app, while you write the code. This page shows what that gives you, one step at a time.
 
-![TWD sidebar next to a Vue 3 todo app: one test types a new todo into the form and submits it, then Run All turns every page and component test green](docs/twd-sidebar.gif)
+![TWD sidebar next to a Vue 3 todo app: one test edits a todo in a dialog, changing its title, date, priority and tags, then Run All goes through every page and component test](docs/twd-sidebar.gif)
 
 Those are real tests, clicking through the real app in the browser. No backend is running: TWD mocks every request.
 
@@ -10,7 +10,7 @@ Those are real tests, clicking through the real app in the browser. No backend i
 |---|---|
 | [1. Watch tests in the browser](#1-watch-tests-in-the-browser) | A sidebar next to your app that runs tests while you code |
 | [2. Read a test](#2-read-a-test) | Mock the API, use the page, check the result |
-| [3. What is particular to Vue](#3-what-is-particular-to-vue) | Router, component tests and coverage of `.vue` files |
+| [3. What is particular to Vue](#3-what-is-particular-to-vue) | Router, `<Teleport>`, component tests and coverage of `.vue` files |
 | [4. Run them headlessly](#4-run-them-headlessly) | The same tests in the terminal, ready for CI |
 | [5. Contract testing](#5-contract-testing) | Mocks that cannot drift from your OpenAPI spec |
 | [6. Code coverage](#6-code-coverage) | Which lines your tests never reach |
@@ -89,6 +89,17 @@ More: [writing tests](https://twd.dev/writing-tests) and [API mocking](https://t
 **Vue Router.** `twd.visit("/todos")` navigates without reloading the page. Visiting the path you are already on also works: the view is created again, so its `ref`s go back to their initial values and it loads its data again. This app keeps all its state in the views, so the tests only need to clear the mocks in `beforeEach`. State that lives outside a component, such as a global store, would survive the visit and need its own reset.
 
 **After a request, wait with `findBy`.** Vue updates the page after the response arrives, so use `await screenDom.findByRole(...)` rather than `getByRole(...)` for anything that depends on it. `v-model` needs nothing special: `userEvent.type` fires the events it listens to.
+
+**Teleported dialogs.** The edit dialog uses `<Teleport to="body">`, so it is rendered outside the app and `screenDom` does not find it. Use `screenDomGlobal`, which searches the whole page, and `within` to stay inside the dialog. From [`editTodo.twd.test.ts`](src/twd-tests/editTodo.twd.test.ts):
+
+```ts
+await userEvent.click(await screenDom.findByRole("button", { name: "Edit Learn TWD" }));
+
+const dialog = within(await screenDomGlobal.findByRole("dialog", { name: "Edit todo" }));
+await userEvent.click(dialog.getByRole("radio", { name: "high" }));
+```
+
+![Edit dialog of a Vue 3 todo app driven by a TWD test: the title, date, priority and tags change, and after saving the todo card in the list shows the new values](docs/edit-todo.gif)
 
 **Component tests.** You can also render one `.vue` file, without the app around it, using `@testing-library/vue`. From [`Home.twd.test.ts`](src/twd-tests/compontents/Home.twd.test.ts):
 
@@ -223,6 +234,7 @@ design/                  # Design guide: colors, type and components
 src/
 ├── api/                 # API client
 ├── router/              # Vue Router routes
+├── components/          # Edit dialog and tag input
 ├── views/               # Home, About and Todos views
 ├── App.vue              # Header, navigation and the current view
 ├── index.css            # Tailwind CSS and the color tokens
