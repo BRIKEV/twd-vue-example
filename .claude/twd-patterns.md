@@ -6,7 +6,7 @@
 - **Vite base path**: `/`
 - **Dev server port**: `5173`
 - **App URL**: `http://localhost:5173`
-- **Dev command**: `npm run serve:dev`
+- **Dev command**: `npm run dev` (`npm run serve:dev` also starts json-server, to use the app by hand)
 - **Default branch**: `main`
 - **Entry point**: `src/main.ts` (contains no TWD code — the `twd()` Vite plugin handles it)
 - **Public folder**: `public/`
@@ -15,7 +15,7 @@
 
 ### Runner Commands
 
-twd-cli drives its own headless browser and starts the Vite dev server from `webServer` in `twd.config.json`. json-server still has to be up (`npm run serve`).
+twd-cli drives its own headless browser and starts the Vite dev server from `webServer` in `twd.config.json`. json-server is not needed: the tests mock every request.
 
 ```bash
 # Run all tests
@@ -30,6 +30,9 @@ npx twd-cli run --changed-since origin/main
 
 # Record a run to video (one clip per matched test, needs ffmpeg)
 npx twd-cli run --record --test "should render the list"
+
+# Lint TWD tests (no dev server needed)
+npm run lint:twd
 ```
 
 Every run writes `.twd/report/`: `run.json` (the result), `summary.md` and `index.html`. The folder is replaced on each run.
@@ -74,14 +77,19 @@ afterEach(() => {
 
 No client store reset and no server-state cache reset are needed. This project has
 no Pinia/Zustand store and no TanStack Query/SWR/Apollo cache: views hold state in
-local `ref`s and fetch with axios on mount, so every `twd.visit()` refetches.
+local `ref`s and fetch with axios on mount, and every `twd.visit()`, even to the
+current path, creates the view again, so its state resets and it refetches.
+
+The Todos view loads the list again after a create or a delete: mock
+`GET /api/todos` with the new list before that action, and query the result with
+`findBy*` or `findAllBy*`, never `getAllBy*`.
 
 ## API Service Types
 
 Service/API types are located in: `src/api/`
 
 `src/api/todos.ts` is an axios instance with `baseURL: 'http://localhost:3001/api'`
-(json-server, started by `npm run serve:dev`).
+(json-server, started by `npm run serve:dev`). It answers a POST with 201.
 
 Mock rules match on the **path only**, not the full origin:
 
@@ -93,6 +101,16 @@ await twd.mockRequest("getTodoList", {
   status: 200,
 });
 ```
+
+## Contract Validation
+
+`twd.config.json` validates mocks under `/api` against `contracts/todos-3.0.json` in
+strict `error` mode: a mock response that does not match the spec fails the run.
+
+## Coverage
+
+`.vue` files need their extension in both `vite.config.ts` (`istanbul`) and
+`package.json` (`nyc`). Without the second, the report silently omits them.
 
 ## Component Tests
 
@@ -158,6 +176,6 @@ const modal = screenDomGlobal.getByRole("dialog");
 | File | Kind |
 |---|---|
 | `src/twd-tests/helloWorld.twd.test.ts` | flow |
-| `src/twd-tests/todoList.twd.test.ts` | flow (mocked API, full CRUD) |
+| `src/twd-tests/todoList.twd.test.ts` | flow (mocked API: list, create, delete, errors) |
 | `src/twd-tests/compontents/Home.twd.test.ts` | component |
 | `src/twd-tests/compontents/Todos.twd.test.ts` | component (mocked API) |
