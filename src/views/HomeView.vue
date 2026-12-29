@@ -5,43 +5,55 @@ const count = ref(0)
 const increment = () => {
   count.value += 1
 }
+
+const features = [
+  {
+    title: 'Real browser',
+    text: 'Tests click through this app in the page you are looking at, not in a simulated DOM.',
+  },
+  {
+    title: 'Mocked network',
+    text: 'Components, router and axios all run for real. Only the API responses are replaced.',
+  },
+  {
+    title: 'Checked mocks',
+    text: 'Every mock is validated against the OpenAPI contract, so it cannot drift from the API.',
+  },
+]
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col items-center justify-center p-8 bg-gray-50 text-gray-900">
-    <div class="text-center space-y-8 max-w-2xl">
-      <div class="space-y-4">
-        <h1 class="text-6xl font-bold" data-testid="welcome-title">Welcome to TWD</h1>
-        <p class="text-xl text-gray-600">
-          Test Web Dev - A powerful testing framework for web applications
-        </p>
-      </div>
+  <section class="py-12 text-center sm:py-20">
+    <h1
+      class="mx-auto max-w-3xl bg-linear-to-r from-brand-dark to-accent bg-clip-text pb-2 text-5xl font-black tracking-tight text-transparent sm:text-7xl"
+      data-testid="welcome-title"
+    >
+      Welcome to TWD
+    </h1>
+    <p class="mx-auto mt-6 max-w-xl text-xl text-ink-muted">
+      Test While Developing: in-browser tests for a Vue 3 app, next to the code you are writing.
+    </p>
 
-      <div class="space-y-4">
-        <p class="text-lg text-gray-800">
-          Get started by reading the
-          <a
-            href="https://brikev.github.io/twd/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-blue-600 underline font-medium"
-          >
-            documentation
-          </a>
-          .
-        </p>
-      </div>
-
-      <div class="flex flex-col items-center gap-4 pt-8">
-        <button
-          @click="increment"
-          class="min-w-[200px] bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition"
-          data-testid="counter-button"
-        >
-          Count is {{ count }}
-        </button>
-        <p class="text-sm text-gray-600">Click the button to test TWD features</p>
-      </div>
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+      <button class="btn btn-primary min-w-40" data-testid="counter-button" @click="increment">
+        Count is {{ count }}
+      </button>
+      <a
+        href="https://twd.dev/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn bg-mute hover:bg-line"
+      >
+        Read the docs
+      </a>
     </div>
-  </div>
+    <p class="mt-4 text-sm text-ink-muted">Click the counter: one of the tests does the same.</p>
+  </section>
+
+  <section aria-label="What the tests do" class="grid gap-8 border-t border-line pt-12 sm:grid-cols-3">
+    <div v-for="feature in features" :key="feature.title">
+      <h2 class="text-lg font-semibold">{{ feature.title }}</h2>
+      <p class="mt-2 text-ink-muted">{{ feature.text }}</p>
+    </div>
+  </section>
 </template>

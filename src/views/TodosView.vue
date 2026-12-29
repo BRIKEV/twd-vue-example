@@ -3,7 +3,9 @@ import { ref, onMounted } from 'vue'
 import { fetchTodos, createTodo, deleteTodo, type Todo } from '../api/todos'
 
 const todos = ref<Todo[]>([])
-const isLoading = ref(false)
+const isLoading = ref(true)
+const loadFailed = ref(false)
+const actionError = ref('')
 
 const newTodo = ref({
   title: '',
@@ -17,10 +19,12 @@ onMounted(async () => {
 
 const loadTodos = async () => {
   isLoading.value = true
+  loadFailed.value = false
   try {
     todos.value = await fetchTodos()
   } catch (error) {
     console.error('Failed to load todos:', error)
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -31,6 +35,7 @@ const handleCreateTodo = async () => {
     return
   }
 
+  actionError.value = ''
   try {
     await createTodo({
       title: newTodo.value.title,
@@ -45,107 +50,88 @@ const handleCreateTodo = async () => {
     await loadTodos()
   } catch (error) {
     console.error('Failed to create todo:', error)
+    actionError.value = 'The todo could not be created. Try again.'
   }
 }
 
 const handleDeleteTodo = async (id: string) => {
+  actionError.value = ''
   try {
     await deleteTodo(id)
     await loadTodos()
   } catch (error) {
     console.error('Failed to delete todo:', error)
+    actionError.value = 'The todo could not be deleted. Try again.'
   }
 }
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-2xl mx-auto">
-      <h1 class="text-4xl font-bold text-gray-900 mb-8">My Todos</h1>
+  <h1 class="text-4xl font-bold tracking-tight">My Todos</h1>
 
-      <!-- Create Todo Form -->
-      <div class="bg-white rounded-lg shadow-md p-6 mb-8">
-        <h2 class="text-xl font-semibold text-gray-900 mb-4">Create a New Todo</h2>
-        <form @submit.prevent="handleCreateTodo" class="space-y-4">
-          <div>
-            <label for="title" class="block text-sm font-medium text-gray-700 mb-1">
-              Title
-            </label>
-            <input
-              id="title"
-              v-model="newTodo.title"
-              type="text"
-              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
-              placeholder="Enter todo title"
-            />
-          </div>
+  <p v-if="actionError" role="alert" class="alert mt-6">{{ actionError }}</p>
 
-          <div>
-            <label for="description" class="block text-sm font-medium text-gray-700 mb-1">
-              Description
-            </label>
-            <textarea
-              id="description"
-              v-model="newTodo.description"
-              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
-              placeholder="Enter todo description"
-              rows="3"
-            ></textarea>
-          </div>
+  <div class="mt-8 grid items-start gap-8 lg:grid-cols-[20rem_1fr]">
+    <section class="rounded-xl bg-soft p-6">
+      <h2 class="mb-4 text-xl font-semibold">Create a New Todo</h2>
+      <form class="space-y-4" @submit.prevent="handleCreateTodo">
+        <div>
+          <label for="title" class="field-label">Title</label>
+          <input
+            id="title"
+            v-model="newTodo.title"
+            type="text"
+            class="field-input"
+            placeholder="Enter todo title"
+          />
+        </div>
 
-          <div>
-            <label for="date" class="block text-sm font-medium text-gray-700 mb-1">
-              Date
-            </label>
-            <input
-              id="date"
-              v-model="newTodo.date"
-              type="date"
-              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
-            />
-          </div>
+        <div>
+          <label for="description" class="field-label">Description</label>
+          <textarea
+            id="description"
+            v-model="newTodo.description"
+            class="field-input"
+            placeholder="Enter todo description"
+            rows="3"
+          ></textarea>
+        </div>
 
-          <button
-            type="submit"
-            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
-          >
-            Create Todo
-          </button>
-        </form>
+        <div>
+          <label for="date" class="field-label">Date</label>
+          <input id="date" v-model="newTodo.date" type="date" class="field-input" />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full">Create Todo</button>
+      </form>
+    </section>
+
+    <section>
+      <h2 class="mb-4 text-xl font-semibold">Todo Items</h2>
+
+      <p v-if="isLoading" class="card text-center text-ink-muted">Loading todos...</p>
+
+      <div v-else-if="loadFailed" role="alert" class="alert flex items-center justify-between gap-4">
+        <span>The todos could not be loaded.</span>
+        <button type="button" class="btn btn-danger" @click="loadTodos">Retry</button>
       </div>
 
-      <!-- Todo List -->
-      <div class="space-y-4">
-        <h2 class="text-xl font-semibold text-gray-900">Todo Items</h2>
+      <p v-else-if="todos.length === 0" class="card text-center text-ink-muted">
+        No todos yet. Create your first one!
+      </p>
 
-        <div v-if="isLoading" class="text-center text-gray-500">
-          Loading todos...
-        </div>
-
-        <div v-else-if="todos.length === 0" class="bg-white rounded-lg shadow-md p-6 text-center">
-          <p class="text-gray-500">No todos yet. Create one above!</p>
-        </div>
-
-        <div v-else class="space-y-4">
-          <div
-            v-for="todo in todos"
-            :key="todo.id"
-            class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition duration-200"
-          >
-            <div class="flex justify-between items-start mb-2">
-              <h3 class="text-lg font-semibold text-gray-900">{{ todo.title }}</h3>
-              <button
-                @click="handleDeleteTodo(todo.id)"
-                class="bg-red-600 hover:bg-red-700 text-white font-semibold py-1 px-3 rounded transition duration-200"
-              >
-                Delete
-              </button>
-            </div>
-            <p class="text-gray-600 mb-3">{{ todo.description }}</p>
-            <p class="text-sm text-gray-500">Date: {{ todo.date }}</p>
+      <ul v-else class="space-y-4">
+        <li v-for="todo in todos" :key="todo.id" class="card transition hover:border-brand">
+          <div class="flex items-start justify-between gap-4">
+            <h3 class="text-lg font-semibold">{{ todo.title }}</h3>
+            <button type="button" class="btn btn-danger -my-1" @click="handleDeleteTodo(todo.id)">
+              Delete
+            </button>
           </div>
-        </div>
-      </div>
-    </div>
+          <p class="mt-2 text-ink-muted">{{ todo.description }}</p>
+          <p class="mt-3 text-sm text-ink-muted">Date: {{ todo.date }}</p>
+        </li>
+      </ul>
+    </section>
   </div>
 </template>

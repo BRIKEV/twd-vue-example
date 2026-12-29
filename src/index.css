@@ -1,1 +1,61 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans:
+    "Inter var", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    sans-serif;
+
+  --color-brand-light: #42d392;
+  --color-brand: #42b883;
+  --color-brand-dark: #33a06f;
+  --color-brand-darker: #155f3e;
+  --color-accent: #647eff;
+
+  --color-ink: #213547;
+  --color-ink-muted: #56616c;
+
+  --color-soft: #f9f9f9;
+  --color-mute: #f1f1f1;
+  --color-line: #e2e2e3;
+  --color-line-strong: #8e8e8e;
+
+  --color-danger: #cd2d3f;
+  --color-danger-dark: #ab2131;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brand-dark);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-lg px-4 py-2 font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-brand text-ink enabled:hover:bg-brand-light;
+  }
+
+  .btn-danger {
+    @apply text-danger enabled:hover:bg-danger enabled:hover:text-white;
+  }
+
+  .card {
+    @apply rounded-xl border border-line bg-white p-6;
+  }
+
+  .field-label {
+    @apply mb-1 block text-sm font-medium;
+  }
+
+  .field-input {
+    @apply w-full rounded-lg border border-line-strong bg-white px-3 py-2 transition outline-none focus:border-brand-dark focus:ring-2 focus:ring-brand/40;
+  }
+
+  .alert {
+    @apply rounded-lg border border-danger/30 bg-danger/5 px-4 py-3 text-danger-dark;
+  }
+}
