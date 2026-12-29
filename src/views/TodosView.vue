@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { fetchTodos, createTodo, deleteTodo, type Todo } from '../api/todos'
+import EditTodoDialog from '../components/EditTodoDialog.vue'
 
 const todos = ref<Todo[]>([])
 const isLoading = ref(true)
 const loadFailed = ref(false)
 const actionError = ref('')
+const editingTodo = ref<Todo | null>(null)
+const savedMessage = ref('')
 
 const newTodo = ref({
   title: '',
@@ -64,6 +67,23 @@ const handleDeleteTodo = async (id: string) => {
     actionError.value = 'The todo could not be deleted. Try again.'
   }
 }
+
+const openEditor = (todo: Todo) => {
+  savedMessage.value = ''
+  editingTodo.value = todo
+}
+
+const handleSaved = (saved: Todo) => {
+  todos.value = todos.value.map((todo) => (todo.id === saved.id ? saved : todo))
+  savedMessage.value = `"${saved.title}" was updated.`
+  editingTodo.value = null
+}
+
+const priorityClasses = {
+  low: 'bg-mute text-ink-muted',
+  medium: 'bg-accent/15 text-ink',
+  high: 'bg-danger/10 text-danger-dark',
+}
 </script>
 
 <template>
@@ -107,7 +127,10 @@ const handleDeleteTodo = async (id: string) => {
     </section>
 
     <section>
-      <h2 class="mb-4 text-xl font-semibold">Todo Items</h2>
+      <div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 class="text-xl font-semibold">Todo Items</h2>
+        <p role="status" class="text-sm font-medium text-brand-darker">{{ savedMessage }}</p>
+      </div>
 
       <p v-if="isLoading" class="card text-center text-ink-muted">Loading todos...</p>
 
@@ -124,14 +147,47 @@ const handleDeleteTodo = async (id: string) => {
         <li v-for="todo in todos" :key="todo.id" class="card transition hover:border-brand">
           <div class="flex items-start justify-between gap-4">
             <h3 class="text-lg font-semibold">{{ todo.title }}</h3>
-            <button type="button" class="btn btn-danger -my-1" @click="handleDeleteTodo(todo.id)">
-              Delete
-            </button>
+            <div class="-my-1 flex shrink-0 gap-1">
+              <button
+                type="button"
+                class="btn hover:bg-mute"
+                :aria-label="`Edit ${todo.title}`"
+                @click="openEditor(todo)"
+              >
+                Edit
+              </button>
+              <button type="button" class="btn btn-danger" @click="handleDeleteTodo(todo.id)">
+                Delete
+              </button>
+            </div>
           </div>
           <p class="mt-2 text-ink-muted">{{ todo.description }}</p>
-          <p class="mt-3 text-sm text-ink-muted">Date: {{ todo.date }}</p>
+          <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <p class="mr-1 text-ink-muted">Date: {{ todo.date }}</p>
+            <span
+              v-if="todo.priority"
+              class="rounded-md inline-block px-2 py-0.5 font-medium first-letter:uppercase"
+              :class="priorityClasses[todo.priority]"
+            >
+              {{ todo.priority }} priority
+            </span>
+            <span
+              v-for="tag in todo.tags"
+              :key="tag"
+              class="rounded-md bg-brand/15 px-2 py-0.5 font-medium text-brand-darker"
+            >
+              {{ tag }}
+            </span>
+          </div>
         </li>
       </ul>
     </section>
   </div>
+
+  <EditTodoDialog
+    v-if="editingTodo"
+    :todo="editingTodo"
+    @close="editingTodo = null"
+    @saved="handleSaved"
+  />
 </template>
